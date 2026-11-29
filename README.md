@@ -1,113 +1,52 @@
-### *SUBMISSION UPLOAD AUTOMATICALLY CLOSES AT THE END OF THE SESSION*
+# Audio visualiser (p5.js)
 
-## Audio visualiser
+A music visualiser I built in p5.js for the Introduction to Programming module at Goldsmiths (2021–22). It plays a track and draws it live in nine visualisations, which you switch between with the keyboard.
 
-In this case study you will be completing a simple music visualisation
-program that contains three separate visualisations.
+The sound is analysed with p5.sound's `FFT`:
 
-To turn the sound into something that can be visualised p5.js provides
-a Fast Fourier Transform object. Take a look at its description in the
-[p5.sound documentation](https://p5js.org/reference/#/p5.FFT).
+- `analyze()` gives the amplitude of 1024 frequency bins.
+- `waveform()` gives the raw waveform.
+- `getEnergy()` gives the energy in named bands (bass, mid, treble).
 
-For todays exercise you don’t need to be able to understand the full
-technicalities of this object or its methods. However, in putting
-this case study together we have used the following methods.
+## Visualisations
 
-- `FFT.analyze()` returns an array of 1024 values between 0
-  and 255. Each value represents the amplitude (loudness) of a small
-  frequency range (pitch of the sound).
+| Key | Visualisation | File |
+| --- | --- | --- |
+| 1 | Frequency spectrum (bars) | `spectrum.js` |
+| 2 | Waveform | `wavepattern.js` |
+| 3 | Needle meters for each frequency band | `needles.js` |
+| 4 | Triangle spectrum | `triangleSpectrum.js` |
+| 5 | Circular waveform | `circularWavePattern.js` |
+| 6 | Optical wave pattern | `opticalWavepattern.js` |
+| 7 | Sound bars | `soundbar.js` |
+| 8 | Lines | `lines.js` |
+| 9 | Circular waveform with particles | `circularWavePatternAndParticles.js` |
 
-- `FFT.waveform()` returns an array of 1024 values between -1
-  and 1. Each value represents the amplitude of the sound for a tiny
-  portion of time.
+The spectrum, waveform and needles came with the module's case-study template. I wrote the other six, along with the extended menu.
 
-- `FFT.energy(freq1, [freq2])` returns the volume of the sound at
-  frequency range specified by the `freq1` and `freq2` parameter. You
-  can specify `freq1` as a number or p5.js provides strings for common
-  values such as “bass” and “treble”, and leave `freq2` empty.
+## Structure
 
-### Tasks
+- `sketch.js`: loads the track, sets up the FFT and registers each visualisation.
+- `visualisations.js`: a small registry. Each visualisation is a constructor with a `name` and a `draw()`, so adding one means adding one file and one `vis.add(...)` line.
+- `controlsAndInput.js`, `playbackButton.js`: the on-screen menu, the play/pause button, and keyboard and mouse input.
 
-Download the music visualiser project template from the bottom of this
-page and look over the code.
+## Run it
 
-#### Playback and fullscreen [2 marks]
+Browsers block audio from `file://`, so serve the folder:
 
-In the `ControlsAndInput` constructor function (in the
-controlsAndInput.js file) complete `this.mousePressed()`.
+```bash
+python3 -m http.server 8000   # then open http://localhost:8000
+```
 
-- Using the `playbackButton` object check if the mouse click is on the
-  play button (check out the `PlaybackButton` constructor function and
-  find the method which does this). When you have called this method
-  clicking the playback button should start the music and display a
-  visualisation.
-- If the click isn’t on the playback button toggle the display between
-  window and fullscreen (check out the p5.js documentation on how to
-  do this.)
+Controls:
+- Click the play button to start or pause the track.
+- **Space** shows or hides the menu.
+- **1–9** switch between visualisations.
 
-#### Visualisation menu [2 marks]
+## Tests
 
-In the `ControlsAndInput` constructor function complete
-`this.menu()`. Write a `for` loop that iterates over the array stored
-in the `visuals` property of the `Visualisations` object, which itself
-is stored in the global `vis` variable declared in sketch.js, writing
-each visualisation name to the screen. You can check if your menu is
-displayed correctly by pressing the space bar while the app is
-running. When complete it should look like the following:
+There is no automated test suite. These are real-time p5.js drawings, so I checked them by watching them.
 
-![menu](https://www.doc.gold.ac.uk/~jfort010/ip/case-studies/music-vis/figures/menu.png)
+## Credits
 
-#### Spectrum analyser [4 marks]
-
-Take a look at the `Spectrum()` constructor function. The fast Fourier
-transform analyse function (i.e. `p5.FFT.analyse()`) returns an array of
-amplitude values for 1024 audible frequency values. The amplitude
-value is between 0 and 255. The visualisation draws a rectangle for
-each of these frequencies, the height of the rectangle is determined
-by the amplitude value for that frequency.
-
-- Change the visualisation so that visualisation is horizontal not
-  vertical. Therefore, the bars emerge from the left hand side of the
-  screen not from the bottom, as in the following image. You should do
-  without using the rotate() function [2 marks]
-
-  ![menu](https://www.doc.gold.ac.uk/~jfort010/ip/case-studies/music-vis/figures/spec.png)
-
-- Change the colour of each bar such that it gradually changes from
-  green to red based on the amplitude value [2 marks]. For example
-  - An amplitude value of 0 the colour values are R:0, G:255 and B:0.
-  - An amplitude value of 127 colour values are R:127, G:127 and B:0
-  - An amplitude value of 255 colour values are R:255, G:0 and B: 0
-
-- HINT: Both amplitude and colour are represented using the same range
-  of numbers (0–255). So the amplitude number can be passed directly
-  as an argument to the `red` parameter to control the amount of red
-  colour. For the `green` argument you will need to calculate the
-  correct value from the amplitude number.
-
-#### Needle plots [2 marks]
-
-The `Needles` constructor function draws a visualisation that displays
-volume values for 4 frequency bands: bass, mid-low, mid-high and
-treble. When it is complete it looks like the image below:
-
-![menu](https://www.doc.gold.ac.uk/~jfort010/ip/case-studies/music-vis/figures/needles.png)
-
-All the trigonometry has been done for you :)
-
-Within the needles.js file, complete the nested `for` loop in the
-`this.draw()` function.
-
-- Assign values to the `x`, `y`, `w` and `h` variables so the plot is
-  drawn at the right location and correct size.
-- On line 49 call the `this.ticks(centreX, bottomY, freqLabel)`
-  function correctly specifying the arguments. This will add the ticks
-  to the graph. The comments above the `ticks` function should help
-  you work out what each parameter does.
-- On line 54 call the `this.needle(energy, centreX, bottomY)`
-  function. Specifying the correct parameters.
-
-To get full marks on the needles display your output should look
-exactly the same as the image and resize correctly when switching
-between full screen and windowed modes.
-# Project
+The case-study template and the sample track `assets/stomper_reggae_bit.mp3` were provided by the Goldsmiths module. [p5.js](https://p5js.org) and p5.sound are included in `lib/`.
