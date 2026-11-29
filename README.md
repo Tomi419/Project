@@ -22,7 +22,7 @@ The sound is analysed with p5.sound's `FFT`:
 | 8 | Lines | `lines.js` |
 | 9 | Circular waveform with particles | `circularWavePatternAndParticles.js` |
 
-The spectrum, waveform and needles came with the module's case-study template. I wrote the other six, along with the extended menu.
+The spectrum, waveform and needles came with the module's case-study template. I wrote the other six.
 
 ## Structure
 
